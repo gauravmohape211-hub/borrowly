@@ -1,0 +1,44 @@
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Environment & secrets — NEVER commit real values
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+service-account*.json
+google-services.json
+
+# Rust backend
+/backend/target/
+/backend/Cargo.lock.bak
+
+# Node / Admin
+/admin/node_modules/
+/admin/dist/
+/admin/*.log
+
+# Android / Gradle
+/android/.gradle/
+/android/build/
+/android/app/build/
+/android/local.properties
+/android/.idea/
+/android/*.iml
+/android/captures/
+/android/.cxx/
+/android/keystore.jks
+/android/*.jks
+/android/*.keystore
+
+# Logs & temp
+*.log
+tmp/
+
+# Local web demo runtime database & uploads
+/web/data/

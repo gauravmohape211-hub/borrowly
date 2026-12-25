@@ -1,0 +1,45 @@
+# Local development stack for Borrowly.
+# Note: Use Supabase for managed PostgreSQL/Auth/Storage in staging/production.
+# This Compose file provides a self-contained local PostgreSQL + Rust API stack.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: borrowly-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: borrowly
+      POSTGRES_USER: borrowly
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-borrowly_local_dev_only}
+    ports:
+      - "5432:5432"
+    volumes:
+      - borrowly_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U borrowly -d borrowly"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: borrowly-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      APP_ENV: development
+      HOST: 0.0.0.0
+      PORT: 8080
+      LOG_LEVEL: info
+      LOG_FORMAT: json
+      DATABASE_URL: postgres://borrowly:${POSTGRES_PASSWORD:-borrowly_local_dev_only}@postgres:5432/borrowly
+      CORS_ALLOWED_ORIGINS: http://localhost:5173
+    ports:
+      - "8080:8080"
+
+volumes:
+  borrowly_pgdata:
